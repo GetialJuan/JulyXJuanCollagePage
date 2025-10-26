@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Nuestras Aventuras</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="styles.css">
+	</head>
+	<body>
+		<header class="hero">
+			<div class="hero-inner">
+				<h1>Nuestras Aventuras</h1>
+				<p class="subtitle">Cada foto, un recuerdo — cada recuerdo, nuestro corazón.</p>
+			</div>
+		</header>
+
+		<main>
+			<section class="intro">
+				<p>Un pequeño álbum de momentos que comparten nuestras risas, viajes y abrazos. Pulsa cualquier foto para verla en grande y navegar entre ellas.</p>
+			</section>
+
+			<section class="gallery" aria-label="Galería de nuestras aventuras">
+						<figure class="card">
+							<img src="assets/images/5181575582897081178.jpg" loading="lazy" alt="Aventura 1">
+						</figure>
+
+						<figure class="card">
+							<img src="assets/images/5181575582897081179.jpg" loading="lazy" alt="Aventura 2">
+						</figure>
+
+						<figure class="card">
+							<img src="assets/images/5184162854016322382.jpg" loading="lazy" alt="Aventura 3">
+						</figure>
+
+						<figure class="card">
+							<img src="assets/images/5184162854016322383.jpg" loading="lazy" alt="Aventura 4">
+						</figure>
+
+						<figure class="card">
+							<img src="assets/images/5184162854016322384.jpg" loading="lazy" alt="Aventura 5">
+						</figure>
+
+						<figure class="card">
+							<img src="assets/images/5184162854016322385.jpg" loading="lazy" alt="Aventura 6">
+						</figure>
+
+						<figure class="card">
+							<img src="assets/images/5184162854016322386.jpg" loading="lazy" alt="Aventura 7">
+						</figure>
+
+						<figure class="card">
+							<img src="assets/images/5184162854016322387.jpg" loading="lazy" alt="Aventura 8">
+						</figure>
+
+						<figure class="card">
+							<img src="assets/images/5184162854016322388.jpg" loading="lazy" alt="Aventura 9">
+						</figure>
+
+						<figure class="card">
+							<img src="assets/images/5184162854016322392.jpg" loading="lazy" alt="Aventura 10">
+						</figure>
+			</section>
+		</main>
+
+		<!-- Lightbox / modal -->
+		<div id="lightbox" class="lightbox" aria-hidden="true">
+			<button class="close" aria-label="Cerrar">✕</button>
+			<button class="nav prev" aria-label="Anterior">◀</button>
+			<div class="lightbox-content">
+				<img src="" alt="" id="lightbox-image">
+				<div class="lightbox-caption" id="lightbox-caption"></div>
+				<div class="counter" id="lightbox-counter"></div>
+			</div>
+			<button class="nav next" aria-label="Siguiente">▶</button>
+		</div>
+
+		<script>
+			(function(){
+				const cards = Array.from(document.querySelectorAll('.gallery .card img'));
+				const lightbox = document.getElementById('lightbox');
+				const lbImage = document.getElementById('lightbox-image');
+				const lbCaption = document.getElementById('lightbox-caption');
+				const lbCounter = document.getElementById('lightbox-counter');
+				const btnClose = document.querySelector('.lightbox .close');
+				const btnPrev = document.querySelector('.lightbox .prev');
+				const btnNext = document.querySelector('.lightbox .next');
+				let current = 0;
+
+				function open(index){
+					current = index;
+					show(current);
+					lightbox.classList.add('open');
+					lightbox.setAttribute('aria-hidden','false');
+					document.body.style.overflow = 'hidden';
+				}
+
+				function close(){
+					lightbox.classList.remove('open');
+					lightbox.setAttribute('aria-hidden','true');
+					document.body.style.overflow = '';
+				}
+
+				function show(i){
+					const img = cards[i];
+					lbImage.src = img.src;
+					lbImage.alt = img.alt || '';
+					lbCaption.textContent = img.dataset.caption || img.alt || '';
+					lbCounter.textContent = `${i+1} / ${cards.length}`;
+				}
+
+				function prev(){ current = (current - 1 + cards.length) % cards.length; show(current); }
+				function next(){ current = (current + 1) % cards.length; show(current); }
+
+				cards.forEach((img, idx) => img.addEventListener('click', () => open(idx)));
+				btnClose.addEventListener('click', close);
+				btnPrev.addEventListener('click', prev);
+				btnNext.addEventListener('click', next);
+
+				// keyboard
+				document.addEventListener('keydown', (e) => {
+					if (!lightbox.classList.contains('open')) return;
+					if (e.key === 'Escape') close();
+					if (e.key === 'ArrowLeft') prev();
+					if (e.key === 'ArrowRight') next();
+				});
+
+				// click outside image closes
+				lightbox.addEventListener('click', (e) => {
+					if (e.target === lightbox) close();
+				});
+
+				// minimal swipe support for touch
+				let startX = 0;
+				lbImage.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; });
+				lbImage.addEventListener('touchend', (e) => {
+					const endX = e.changedTouches[0].clientX;
+					const dx = endX - startX;
+					if (dx > 40) prev();
+					if (dx < -40) next();
+				});
+			})();
+		</script>
+	</body>
+</html>
